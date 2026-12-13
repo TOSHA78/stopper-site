@@ -67,11 +67,11 @@ function makeRenderer(canvas){
 }
 function studio(scene,renderer,hdr){
   const pm=new THREE.PMREMGenerator(renderer); hdr.mapping=THREE.EquirectangularReflectionMapping;
-  scene.environment=pm.fromEquirectangular(hdr).texture; scene.environmentIntensity=.85; scene.environmentRotation=new THREE.Euler(0,1.9,0);
-  const key=new THREE.DirectionalLight(0xfff4ea,2.4); key.position.set(-1.4,2.2,1.6); key.castShadow=true;
+  scene.environment=pm.fromEquirectangular(hdr).texture; scene.environmentIntensity=.72; scene.environmentRotation=new THREE.Euler(0,1.9,0);
+  const key=new THREE.DirectionalLight(0xfff3e4,2.7); key.position.set(-1.6,2.5,1.7); key.castShadow=true;
   key.shadow.mapSize.set(1024,1024); Object.assign(key.shadow.camera,{left:-.7,right:.7,top:.7,bottom:-.7,near:.5,far:6}); key.shadow.bias=-.0004; key.shadow.normalBias=.002; key.shadow.radius=4;
-  const rim=new THREE.DirectionalLight(0x9fe9ff,1.6); rim.position.set(2.2,.8,-2);
-  const rim2=new THREE.DirectionalLight(0xffd7c2,.6); rim2.position.set(-2.4,.2,-1.8);
+  const rim=new THREE.DirectionalLight(0xffb199,.7); rim.position.set(2.3,.7,-1.7);
+  const rim2=new THREE.DirectionalLight(0xffe6c8,.55); rim2.position.set(-2.2,.35,-1.5);
   scene.add(key,rim,rim2); return key;
 }
 function ground(R){
@@ -92,7 +92,7 @@ const canvas=$('gl'), stage=$('stage');
 let renderer; try{ renderer=makeRenderer(canvas);}catch(e){ $('fallback').style.display='flex'; loaderEl&&loaderEl.remove(); throw e; }
 const scene=new THREE.Scene(); const camera=new THREE.PerspectiveCamera(28,1,.01,50);
 const root=new THREE.Group(), model=new THREE.Group(); root.add(model); scene.add(root);
-function cline(a,b){const g=new THREE.BufferGeometry().setFromPoints([a,b]);const l=new THREE.Line(g,new THREE.LineDashedMaterial({color:0x00e5ff,dashSize:.03,gapSize:.012,transparent:true,opacity:.3}));l.computeLineDistances();return l}
+function cline(a,b){const g=new THREE.BufferGeometry().setFromPoints([a,b]);const l=new THREE.Line(g,new THREE.LineDashedMaterial({color:0xe6dccb,dashSize:.03,gapSize:.012,transparent:true,opacity:.3}));l.computeLineDistances();return l}
 const axes=[cline(new THREE.Vector3(0,0,-.75),new THREE.Vector3(0,0,.75)),cline(new THREE.Vector3(0,-.3,0),new THREE.Vector3(0,.85,0)),cline(new THREE.Vector3(-.3,0,0),new THREE.Vector3(.3,0,0))];
 axes.forEach(a=>model.add(a));
 // choreography: path = list of segment end offsets (three.js: y up, +z outboard); f = follow caliper body; spin = turns while moving
@@ -106,7 +106,7 @@ const SPEC={
  Piston_O:{p:[[0,0,.07],[0,-.01,.12]],t:[.62,.92],f:1,xs:.25}, Piston_I:{p:[[0,0,-.07],[0,-.01,-.12]],t:[.64,.94],f:'CaliperHalf',xs:.25},
  Hat:{p:[[0,0,.18],[0,-.02,.34]],t:[.50,.86]}, Disc_:{p:[[0,-.03,.05]],t:[.50,.86]}};
 const H={cur:'6p',groups:{},parts:{},by:{},gnd:null,disc:null};
-const edgeMat=new THREE.LineBasicMaterial({color:0x00e5ff,transparent:true,opacity:0});
+const edgeMat=new THREE.LineBasicMaterial({color:0xe6dccb,transparent:true,opacity:0});
 function calls(v){const V=VAR[v];return[
  {k:'Disc_'+V.hd,n:'01',h:'Тормозной диск '+V.disc,p:'вентилируемый, с рёбрами внутри'},
  {k:'Hat',n:'02',h:'Колокол (центр диска)',p:'алюминий, плавающее крепление'},
@@ -164,7 +164,7 @@ $('brakeBtn').addEventListener('click',()=>{ if(DEMO.on) return; const r=$('hero
 // ---- hover highlight
 const ray=new THREE.Raycaster(), ndc=new THREE.Vector2(); let hovered=null;
 function partOf(obj){ const g=H.groups[H.cur]; while(obj&&obj.parent&&obj.parent!==g) obj=obj.parent; return obj&&obj.parent===g?obj:null; }
-function setHL(o,on){ if(!o) return; o.traverse(m=>{ if(m.isMesh&&m.material&&m.material.emissive&&!m.material.userData.heat){ m.material.emissive.setHex(on?0x00a8c0:0); m.material.emissiveIntensity=on?.55:1; } }); }
+function setHL(o,on){ if(!o) return; o.traverse(m=>{ if(m.isMesh&&m.material&&m.material.emissive&&!m.material.userData.heat){ m.material.emissive.setHex(on?0xff2416:0); m.material.emissiveIntensity=on?.4:1; } }); }
 stage.addEventListener('pointermove',e=>{ if(isMobile()||!H.groups[H.cur]) return; const r=canvas.getBoundingClientRect(); ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
   ray.setFromCamera(ndc,camera); const hit=ray.intersectObject(H.groups[H.cur],true).find(h=>h.object.isMesh&&h.object.visible); const p=hit?partOf(hit.object):null;
   if(p!==hovered){ setHL(hovered,false); hovered=p; setHL(hovered,true); last=-1; }
@@ -174,13 +174,13 @@ stage.addEventListener('pointerleave',()=>{ setHL(hovered,false); hovered=null; 
 function update(){
   if(!H.groups[H.cur]) return;
   const w=stage.clientWidth,h=stage.clientHeight,mob=isMobile(); const E=explodeAmount(Ps), e=ease(E);
-  const intro=$('intro'); const io_=clamp(1-Ps/.10); intro.style.opacity=io_; intro.style.transform=(mob?'':'translateY(-46%) ')+`translateX(${-40*(1-io_)}px)`; intro.style.pointerEvents=io_>.3?'auto':'none';
+  const intro=$('intro'); const io_=clamp(1-Ps/.10); intro.style.opacity=io_; intro.style.pointerEvents=io_>.3?'auto':'none';
   $('outro').style.opacity=clamp((Ps-.9)/.06);
   { const lg=$('legend'); const lo=mob?clamp((E-.04)/.14):1; lg.style.opacity=lo; lg.style.visibility=lo<.02?'hidden':'visible'; }
-  const lift=mob? .36*(1-clamp(Ps/.12))+.07*e : 0;
+  const lift=mob? .32*(1-clamp(Ps/.16))+.06*e : .14*(1-clamp(Ps/.16));
   const dist=(mob?2.6:1.55)+e*(mob?1.3:.82)-DEMO.zoom*(mob?.5:.32);
   camera.position.set(0,.18+e*.25-lift-DEMO.zoom*.04,dist); camera.lookAt(0,.08+e*.14-lift+DEMO.zoom*.04,0);
-  root.position.x=mob?0:.18*(1-clamp(Ps/.12))*(Ps<.5?1:0);
+  root.position.x=0;
   root.rotation.y=-0.66+e*.04+DEMO.zoom*.12; root.rotation.x=.10+e*.12;
   const parts=H.parts[H.cur]; const offs={};
   for(const nm of ['CaliperBody','CaliperHalf']){ const b=parts.find(p=>p.o.name===nm); if(b){ const s=b.s; offs[nm]=pathAt(s.p,clamp((E-s.t[0])/(s.t[1]-s.t[0])),new THREE.Vector3()); } }
@@ -194,17 +194,18 @@ function update(){
   edgeMat.opacity=e*.32; axes.forEach(a=>a.material.opacity=.12+e*.45);
   if(H.gnd){H.gnd.userData.sh.material.opacity=.45*(1-e); H.gnd.userData.blob.material.opacity=.9*(1-e);}
   renderer.render(scene,camera);
+  document.documentElement.style.setProperty('--x', e.toFixed(3));
   $('pbar').style.width=(Ps*100)+'%'; $('pval').textContent=Math.round(e*100)+'%';
   $('phaseTxt').textContent=DEMO.on?'Тест торможения':Ps>.9?'Узел снова собран':e<.02?'Собранный узел':e<.98?'Разборка · '+Math.round(e*100)+'%':'Разобранный вид';
   let out=''; const items=[];
   CALL.forEach((c,i)=>{const o=by[c.k]; if(!o) return; const show=E>.18+i*(.48/Math.max(1,CALL.length-1)); c.el.classList.toggle('on',show); const [x,y]=worldCenterScreen(o); items.push({c,x,y,show});});
-  if(mob){ items.forEach(t=>{ if(!t.show) return; out+=`<circle cx="${t.x}" cy="${t.y}" r="9" fill="#05010f" stroke="#00e5ff"/><text x="${t.x}" y="${t.y+3.5}" text-anchor="middle" font-family="Manrope" font-size="9" fill="#00e5ff">${t.c.n}</text>`; }); }
+  if(mob){ items.forEach(t=>{ if(!t.show) return; out+=`<circle cx="${t.x}" cy="${t.y}" r="9" fill="#100e0c" stroke="#e6dccb"/><text x="${t.x}" y="${t.y+3.5}" text-anchor="middle" font-family="Geologica, sans-serif" font-size="9" fill="#e6dccb">${t.c.n}</text>`; }); }
   const L=mob?[]:items.filter(t=>t.x<w*.5), R=mob?[]:items.filter(t=>t.x>=w*.5);
   const place=(arr,side)=>{ arr.sort((a,b)=>a.y-b.y); const top=h*.17,bot=side==='r'&&w>1100?h*.74:h*.86; const n=arr.length;
     arr.forEach((t,i)=>{ const ly=n===1?(top+bot)/2:top+(bot-top)*(i/(n-1)); const lx=side==='l'?56:w-306;
       t.c.el.className='co '+side+(t.show?' on':''); t.c.el.style.left=lx+'px'; t.c.el.style.top=(ly-14)+'px'; if(!t.show) return;
       const ex=side==='l'?lx+260:lx-10, el=side==='l'?ex+40:ex-40;
-      out+=`<polyline points="${ex},${ly} ${el},${ly} ${t.x},${t.y}" fill="none" stroke="#00e5ff" stroke-opacity=".55"/><circle cx="${t.x}" cy="${t.y}" r="3.5" fill="#05010f" stroke="#00e5ff"/><circle cx="${t.x}" cy="${t.y}" r="1.2" fill="#00e5ff"/><line x1="${ex}" y1="${ly-6}" x2="${ex}" y2="${ly+6}" stroke="#00e5ff" stroke-opacity=".8"/>`; }); };
+      out+=`<polyline points="${ex},${ly} ${el},${ly} ${t.x},${t.y}" fill="none" stroke="#e6dccb" stroke-opacity=".55"/><circle cx="${t.x}" cy="${t.y}" r="3.5" fill="#100e0c" stroke="#e6dccb"/><circle cx="${t.x}" cy="${t.y}" r="1.2" fill="#e6dccb"/><line x1="${ex}" y1="${ly-6}" x2="${ex}" y2="${ly+6}" stroke="#e6dccb" stroke-opacity=".8"/>`; }); };
   place(L,'l'); place(R,'r');
   if(E>.55){ const V=VAR[H.cur], d=dk, par=d.parent, c0=d.position.clone();
     const a=proj(par,c0.clone().add(new THREE.Vector3(0,V.R,0))), b=proj(par,c0.clone().add(new THREE.Vector3(0,-V.R,0)));
@@ -213,7 +214,7 @@ function update(){
     const A=[a[0]+nx*off,a[1]+ny*off],B=[b[0]+nx*off,b[1]+ny*off];
     const ar=(p,dir)=>{const s=9,ca=Math.cos(ang)*dir,sa=Math.sin(ang)*dir;return `${p[0]},${p[1]} ${p[0]+s*ca-3*sa},${p[1]+s*sa+3*ca} ${p[0]+s*ca+3*sa},${p[1]+s*sa-3*ca}`};
     const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2, rot=ang*180/Math.PI+(Math.abs(ang)>Math.PI/2-.01?180:0);
-    out+=`<g opacity="${op}"><line x1="${a[0]}" y1="${a[1]}" x2="${A[0]+nx*8}" y2="${A[1]+ny*8}" stroke="#00e5ff" stroke-opacity=".45"/><line x1="${b[0]}" y1="${b[1]}" x2="${B[0]+nx*8}" y2="${B[1]+ny*8}" stroke="#00e5ff" stroke-opacity=".45"/><line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#00e5ff"/><polygon points="${ar(A,1)}" fill="#00e5ff"/><polygon points="${ar(B,-1)}" fill="#00e5ff"/><text class="dimtxt" x="${mx}" y="${my-8}" text-anchor="middle" transform="rotate(${rot} ${mx} ${my})">${V.dim}</text></g>`; }
+    out+=`<g opacity="${op}"><line x1="${a[0]}" y1="${a[1]}" x2="${A[0]+nx*8}" y2="${A[1]+ny*8}" stroke="#e6dccb" stroke-opacity=".45"/><line x1="${b[0]}" y1="${b[1]}" x2="${B[0]+nx*8}" y2="${B[1]+ny*8}" stroke="#e6dccb" stroke-opacity=".45"/><line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#e6dccb"/><polygon points="${ar(A,1)}" fill="#e6dccb"/><polygon points="${ar(B,-1)}" fill="#e6dccb"/><text class="dimtxt" x="${mx}" y="${my-8}" text-anchor="middle" transform="rotate(${rot} ${mx} ${my})">${V.dim}</text></g>`; }
   svg.innerHTML=out;
 }
 function readP(){const r=$('hero').getBoundingClientRect();P=clamp(-r.top/(r.height-innerHeight));}
