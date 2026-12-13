@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T23:30:00Z",
+  "title": "Design System: VRAKK",
+  "extensions": {
+    "colorMeta": {
+      "wool": { "role": "neutral", "displayName": "Wool", "canonical": "#100e0c" },
+      "bone": { "role": "neutral", "displayName": "Bone", "canonical": "#e6dccb" },
+      "bone-paper": { "role": "neutral", "displayName": "Bone paper", "canonical": "#f4efe6" },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#1a120c" },
+      "enamel": { "role": "primary", "displayName": "Enamel", "canonical": "#ff2416" },
+      "enamel-deep": { "role": "primary", "displayName": "Enamel deep", "canonical": "#9a1c12" },
+      "mute": { "role": "neutral", "displayName": "Mute", "canonical": "#d9cfc0" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero wordmark and section titles." },
+      "body": { "displayName": "Body", "purpose": "Sentences, specs, and form fields." },
+      "label": { "displayName": "Label", "purpose": "Navigation and buttons." }
+    },
+    "shadows": [
+      { "name": "nameplate", "value": "0 -18px 40px rgba(0,0,0,.28)", "purpose": "Separates the hero caption from the portrait." }
+    ],
+    "motion": [
+      { "name": "explode", "value": "scroll-linked --x on the hood opacity", "purpose": "The hood fades as the brake assembly explodes." },
+      { "name": "ease-out", "value": "cubic-bezier(.2,.7,.2,1)", "purpose": "Section reveal and the stopping-distance bars." }
+    ],
+    "breakpoints": [
+      { "name": "desk", "value": "1100px" },
+      { "name": "stack", "value": "980px" },
+      { "name": "phone", "value": "820px" },
+      { "name": "narrow", "value": "560px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Enamel fill, ink text, square, condensed capitals.",
+      "html": "<button class=\"ds-btn-primary\">Собрать комплект</button>",
+      "css": ".ds-btn-primary{background:#ff2416;color:#1a120c;border:0;border-radius:0;min-height:46px;padding:0 18px;font-family:'Sofia Sans Extra Condensed',sans-serif;font-weight:700;font-size:1.35rem;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}.ds-btn-primary:hover{background:#ff4a3c}.ds-btn-primary:focus-visible{outline:2px solid #ff2416;outline-offset:3px}"
+    },
+    {
+      "name": "Text field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Bone-paper field with an ink border that turns enamel on focus.",
+      "html": "<label class=\"ds-field\"><span>Телефон</span><input placeholder=\"+7 (999) 123-45-67\"></label>",
+      "css": ".ds-field{display:block;font-family:Geologica,sans-serif;color:#1a120c}.ds-field span{display:block;font-family:'Sofia Sans Extra Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px;color:#5e5348}.ds-field input{width:100%;height:48px;background:#f4efe6;border:1px solid rgba(26,18,12,.22);color:#1a120c;padding:0 14px;border-radius:0}.ds-field input:focus{outline:none;border-color:#ff2416}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The brake is the face.",
+    "overview": "A wool-black portrait. A bone hood frames the real brake assembly. Enamel red is a flat action color, not a glow.",
+    "keyCharacteristics": ["Wool, bone, and enamel only", "Square controls", "The 3D model is the subject"],
+    "rules": [
+      { "name": "The Enamel Rule", "body": "Bright enamel is a fill. On bone, text uses enamel deep.", "section": "colors" },
+      { "name": "The Flat Control Rule", "body": "Controls change by a flat color swap. No glow.", "section": "elevation" }
+    ],
+    "dos": ["Keep the 3D models interactive and warmly lit.", "Keep the phone, prices, and lead endpoint exact."],
+    "donts": ["Don't add cyan HUD chrome, glass, or glow.", "Don't put a label above a heading.", "Don't put mute text on bone."]
+  }
+}
