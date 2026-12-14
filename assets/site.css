@@ -85,9 +85,9 @@ h1,h2,h3,h4{text-wrap:balance;font-family:var(--display);font-weight:800;letter-
 .tblock .big{font-family:var(--display);font-weight:700;font-size:1.35rem;letter-spacing:.04em;text-transform:uppercase;color:var(--bone);border-bottom:1px solid var(--line);padding-bottom:8px}
 .tblock .big b{font-family:var(--text);font-size:11px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--dim)}
 .prog{position:absolute;left:28px;bottom:22px;z-index:4;font-size:12px;color:#1a120c;background:#e6dccb;padding:6px 8px;display:flex;align-items:center;gap:10px}
-.prog .bar{width:120px;height:2px;background:rgba(230,220,203,.25)}
+.prog .bar{width:120px;height:2px;background:rgba(26,18,12,.22)}
 .prog .bar i{display:block;height:2px;width:0;background:var(--enamel)}
-.prog b{color:var(--bone);font-weight:600;min-width:36px}
+.prog b{color:#1a120c;font-weight:600;min-width:36px}
 .phase{position:absolute;right:28px;bottom:22px;z-index:4;font-size:12px;color:#1a120c;background:#e6dccb;padding:6px 8px;display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0}
 .phase i{width:18px;height:1px;background:var(--line2)}
 .legend{display:none}
@@ -359,6 +359,7 @@ form input::placeholder,form textarea::placeholder,.fitq input::placeholder{colo
 .steps b{color:var(--enamel);font-family:var(--display);font-weight:700;font-size:1.2rem;letter-spacing:.04em}
 .fcon2{margin-top:18px;font-size:15px;color:var(--mute);line-height:1.55}
 .fcon2 a{color:var(--bone)}
+.fcon2 a[href^="tel:"]{white-space:nowrap}
 form label{display:block;margin-bottom:16px}
 form label span{display:block;font-family:var(--display);letter-spacing:.05em;text-transform:uppercase;font-size:1rem;color:#5e5348;margin-bottom:6px}
 .cta form input,.cta form select,.cta form textarea{background:#f7f1e6;border-color:rgba(26,18,12,.22);color:var(--ink)}
@@ -498,12 +499,13 @@ footer{border-top:1px solid var(--line);margin-top:20px;overflow:hidden}
   .prog{left:12px;bottom:14px}
   .phase{display:none}
   .callouts{display:none}
-  .legend{display:grid;position:absolute;left:12px;right:12px;bottom:14px;top:auto;z-index:4;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:11px;color:var(--mute);pointer-events:none}
+  .legend{display:grid;position:absolute;left:12px;right:12px;bottom:52px;top:auto;z-index:4;grid-template-columns:1fr 1fr;gap:3px 12px;font-size:11px;color:var(--mute);pointer-events:none;max-height:38vh;overflow:hidden}
   .legend b{color:var(--enamel);font-weight:650;margin-right:6px}
   section.s{padding:72px 0 64px}
   .shead{margin-bottom:24px}
   .cfg{grid-template-columns:minmax(0,1fr)}
   .viewer{min-height:380px;border-bottom:1px solid var(--line-ink)}
+  .vtag.br{display:none}
   .panel{padding:22px 18px 28px}
   .seg.brands{grid-template-columns:1fr 1fr}
   .seg.brands button:nth-child(2n){border-right:0}
