@@ -34,9 +34,8 @@ h1,h2,h3,h4{text-wrap:balance;font-family:var(--display);font-weight:800;letter-
 /* header — solid, no glass */
 .hdr{position:fixed;inset:0 0 auto 0;z-index:50;height:var(--head);background:var(--wool);border-bottom:1px solid var(--line)}
 .hdr .wrap{display:flex;align-items:center;height:var(--head);gap:22px}
-.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:1.85rem;letter-spacing:.04em;line-height:1;color:var(--bone);text-transform:uppercase;text-decoration:none}
-.logo .mk{width:28px;height:28px;flex:none}
-.logo .wm b{color:var(--enamel);font-weight:800}
+.logo{display:flex;align-items:center;color:var(--bone);text-decoration:none}
+.logo svg{height:28px;width:auto;display:block}
 .dwg{display:none}
 .nav{margin-left:auto;display:flex;gap:22px;font-family:var(--display);font-size:1.15rem;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);font-weight:600}
 .nav a{text-decoration:none}
@@ -402,8 +401,6 @@ footer{border-top:1px solid var(--line);margin-top:20px;overflow:hidden}
 .fcontact{margin-top:16px;font-size:15px;color:var(--mute);line-height:1.6}
 .fcontact a{color:var(--bone);text-decoration:none}
 .fcontact a:hover{color:var(--enamel)}
-.fmark{display:flex;justify-content:center;padding:28px 0 8px}
-.fmark svg{width:min(160px,36vw);height:auto}
 .fbot{border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;padding:16px 0 28px;font-size:13px;color:var(--dim)}
 .fbot a{color:var(--mute)}
 .rv{opacity:1;transform:none}
