@@ -58,7 +58,7 @@ const draco=new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three
 const gl=new GLTFLoader().setDRACOLoader(draco);
 const loaderEl=$('loader'); const prog={};
 const showProg=()=>{if(loaderEl&&loaderEl.isConnected)loaderEl.textContent='Загрузка 3D-модели · '+Math.round(((prog['6p']||0)*.6+(prog.h||0)*.4)*100)+'%'};
-const loadGLB=(v,quiet)=>new Promise((res,rej)=>gl.load(`assets/brake-${v}.glb?r=v3c`,res,x=>{if(!quiet&&x.total){prog[v]=x.loaded/x.total;showProg()}},rej));
+const loadGLB=(v,quiet)=>new Promise((res,rej)=>gl.load(`assets/brake-6p.glb?r=real2`,res,x=>{if(!quiet&&x.total){prog[v]=x.loaded/x.total;showProg()}},rej));
 const loadHDR=()=>new Promise((res,rej)=>new RGBELoader().load('assets/studio_1k.hdr',t=>{prog.h=1;showProg();res(t)},undefined,rej));
 function makeRenderer(canvas){
   const r=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
@@ -67,7 +67,7 @@ function makeRenderer(canvas){
 }
 function studio(scene,renderer,hdr){
   const pm=new THREE.PMREMGenerator(renderer); hdr.mapping=THREE.EquirectangularReflectionMapping;
-  scene.environment=pm.fromEquirectangular(hdr).texture; scene.environmentIntensity=.72; scene.environmentRotation=new THREE.Euler(0,1.9,0);
+  scene.environment=pm.fromEquirectangular(hdr).texture; scene.environmentIntensity=1.15; scene.environmentRotation=new THREE.Euler(0,1.9,0);
   const key=new THREE.DirectionalLight(0xfff3e4,2.7); key.position.set(-1.6,2.5,1.7); key.castShadow=true;
   key.shadow.mapSize.set(1024,1024); Object.assign(key.shadow.camera,{left:-.7,right:.7,top:.7,bottom:-.7,near:.5,far:6}); key.shadow.bias=-.0004; key.shadow.normalBias=.002; key.shadow.radius=4;
   const rim=new THREE.DirectionalLight(0xffb199,.7); rim.position.set(2.3,.7,-1.7);
@@ -178,7 +178,7 @@ function update(){
   $('outro').style.opacity=clamp((Ps-.9)/.06);
   { const lg=$('legend'); const lo=mob?clamp((E-.04)/.14):1; lg.style.opacity=lo; lg.style.visibility=lo<.02?'hidden':'visible'; }
   const lift=mob? .32*(1-clamp(Ps/.16))+.06*e : .14*(1-clamp(Ps/.16));
-  const dist=(mob?2.6:1.55)+e*(mob?1.3:.82)-DEMO.zoom*(mob?.5:.32);
+  const dist=(mob?2.35:1.32)+e*(mob?1.3:.82)-DEMO.zoom*(mob?.5:.32);
   camera.position.set(0,.18+e*.25-lift-DEMO.zoom*.04,dist); camera.lookAt(0,.08+e*.14-lift+DEMO.zoom*.04,0);
   root.position.x=0;
   root.rotation.y=-0.66+e*.04+DEMO.zoom*.12; root.rotation.x=.10+e*.12;
@@ -230,11 +230,10 @@ function makeConfigurator(gltfs,hdr){
   ctl.minDistance=.75; ctl.maxDistance=2.2; ctl.minPolarAngle=.5; ctl.maxPolarAngle=1.75; ctl.autoRotate=true; ctl.autoRotateSpeed=.7;
   const G={}, mats={}, pads={}, discs={};
   // both piston variants use the full disc range (plain / drilled / slotted / both) — the 4-piston set gets it scaled to 330 mm
-  for(const v of ['6p','4p']){ const g=gltfs['6p'].scene.clone(true); if(v==='4p') g.scale.setScalar(VAR['4p'].R/VAR['6p'].R); g.traverse(m=>{ if(m.isMesh){ m.material=m.material.clone(); m.castShadow=m.receiveShadow=true; } });
+  for(const v of ['6p','4p']){ const g=gltfs['6p'].scene.clone(true); g.traverse(m=>{ if(m.isMesh){ m.material=m.material.clone(); glossPaint(m); m.castShadow=m.receiveShadow=true; } });
     mats[v]={paint:[],fr:[],bk:[],logo:[]}; discs[v]={}; pads[v]=[];
     g.traverse(m=>{ if(m.isMesh){ const n=m.material.name; if(n==='Caliper_Paint')mats[v].paint.push(m.material); if(n==='Pad_Friction')mats[v].fr.push(m.material); if(n==='Pad_Backing')mats[v].bk.push(m.material); if(n==='Logo_Paint')mats[v].logo.push(m.material);} });
     g.children.forEach(o=>{ if(o.name.startsWith('Disc_')) discs[v][o.name.slice(5)]=o; if(o.name.startsWith('Pad_')) pads[v].push({o,base:o.position.clone(),s:o.name==='Pad_Outer'?1:-1}); });
-    g.children.forEach(o=>{ if(isCalPart(o.name)) o.visible=false; });
     const holder=new THREE.Group(); holder.add(g); holder.userData.g=g; holder.userData.real={}; const gnd=ground(VAR[v].R); gnd.position.y=-VAR[v].R-.001; holder.add(gnd); holder.rotation.y=.22;
     sc.add(holder); G[v]=holder; }
   const st={brand:'brembo',cal:'6p',color:'red',pads:'active',disc:'drilled',size:380}; let peek=0, peekT=0, visible=false, dirty=true;
@@ -248,18 +247,16 @@ function makeConfigurator(gltfs,hdr){
     $('cfgColors').innerHTML=B.colors.map(c=>`<button data-v="${c}" style="--c:#${COLORS[c].hex.toString(16).padStart(6,'0')}"><i></i>${COLORS[c].n[0].toUpperCase()+COLORS[c].n.slice(1)}</button>`).join('');
     $('cfgSizes').innerHTML=VAR[st.cal].sizes.map(s=>`<button data-v="${s}">${s} мм<small>${SIZEP[s]?'+'+fmt(SIZEP[s])+' ₽':'базовый'}</small></button>`).join('');
     $('m4').textContent=B.m['4p']; $('m6').textContent=B.m['6p']; }
-  function showReal(){ const key=BRAND_MODEL[st.brand][st.cal], h=G[st.cal];
-    for(const v in G) for(const k in G[v].userData.real) G[v].userData.real[k].visible=(v===st.cal&&k===key);
-    if(!h.userData.real[key]){ loadReal(key).then(sc0=>{ if(h.userData.real[key]) return; const o=sc0.clone(true); o.name='RealCaliper';
-        o.traverse(m=>{ if(m.isMesh){ m.material=m.material.clone(); m.castShadow=m.receiveShadow=true; } }); h.add(o); h.userData.real[key]=o; apply(); }).catch(e=>console.error(e)); }
-    $('cfgLoad').style.display=h.userData.real[key]?'none':'flex'; const R=REAL[key]; $('cfgModel').innerHTML=`3D-модель: «${R.t}» — ${R.a}, <a href="${R.u}" target="_blank" rel="noopener">Sketchfab</a>, CC BY 4.0`;
-    return h.userData.real[key]; }
+  function showReal(){
+    $('cfgLoad').style.display='none';
+    $('cfgModel').innerHTML='3D-узел: NVIDIA SimReady, <a href="https://huggingface.co/datasets/nvidia/simready-assets" target="_blank" rel="noopener">brakeSystem_brakes_assembly_a01</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Одна модель на все бренды — внешний вид примерный.';
+    return null; }
   function apply(){
     renderOptions(); const B=BRANDS[st.brand], C=COLORS[st.color]; const real=showReal();
     if(real) real.traverse(m=>{ if(m.isMesh&&m.material.name.startsWith('Pad_Backing')){ m.material.color.setHex(PADS[st.pads].bk); m.material.metalness=.3; m.material.roughness=.45; }
       if(m.isMesh&&m.material.name.startsWith('Pad_Friction')){ m.material.color.setHex(PADS[st.pads].fr); m.material.roughness=PADS[st.pads].frR; } });
     if(real) real.traverse(m=>{ if(m.isMesh&&m.material.name.startsWith('Caliper_Paint')){ const mt=m.material; mt.color.setHex(C.hex); mt.metalness=C.met?.75:B.fin==='anod'?.35:0; mt.roughness=C.met?.3:B.fin==='powder'?.48:B.fin==='anod'?.36:st.color==='black'?.36:.28; if('clearcoat' in mt) mt.clearcoat=B.fin==='gloss'?1:.3; } });
-    for(const v in G){ G[v].visible=(v===st.cal); for(const k in discs[v]) discs[v][k].visible=(k===st.disc);
+    for(const v in G){ G[v].visible=(v===st.cal); G[v].scale.setScalar(st.size/380); for(const k in discs[v]) discs[v][k].visible=(k===st.disc);
       mats[v].paint.forEach(m=>{m.color.setHex(C.hex); m.metalness=C.met?.75:B.fin==='anod'?.35:.0; m.roughness=C.met?.32:B.fin==='powder'?.48:B.fin==='anod'?.36:st.color==='black'?.38:.3;
         if('clearcoat' in m) m.clearcoat=B.fin==='gloss'?1:B.fin==='anod'?.25:.4; });
       mats[v].logo.forEach(m=>{ if(B.logo){m.color.setHex(0xf2f2f2);m.roughness=.4;m.metalness=0;} else {m.color.setHex(C.hex);m.roughness=mats[v].paint[0]?.roughness??.3;m.metalness=mats[v].paint[0]?.metalness??0;} });
@@ -304,25 +301,28 @@ function makeConfigurator(gltfs,hdr){
 
 // ---------- boot
 // hero variant setup: the real caliper split into its own parts replaces the procedural one
-function setupVariant(v,gltf,real){ const g=gltf.scene; H.groups[v]=g; H.parts[v]=[]; H.by[v]={}; g.visible=v===H.cur;
-    g.children.filter(o=>isCalPart(o.name)).forEach(o=>g.remove(o));
-    real.clone(true).children.slice().forEach(o=>g.add(o));
-    g.traverse(m=>{ if(m.isMesh){ m.castShadow=m.receiveShadow=true; m.material=m.material.clone(); } });
+function glossPaint(m){ if(!m.isMesh||!m.material||m.material.name!=='Caliper_Paint'||m.material.isMeshPhysicalMaterial) return;
+  const src=m.material; const p=new THREE.MeshPhysicalMaterial({color:src.color,metalness:.15,roughness:.28,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:1.2});
+  p.name='Caliper_Paint'; m.material=p; }
+function setupVariant(v,gltf){ const g=v==='4p'?gltf.scene.clone(true):gltf.scene; if(v==='4p') g.scale.setScalar(330/380);
+  H.groups[v]=g; H.parts[v]=[]; H.by[v]={}; g.visible=v===H.cur;
+  g.traverse(m=>{ if(m.isMesh){ m.castShadow=m.receiveShadow=true; if(v==='4p') m.material=m.material.clone(); glossPaint(m); } });
     g.children.slice().forEach(o=>{ H.by[v][o.name]=o; if(o.name.startsWith('Disc_')&&o.name!=='Disc_'+VAR[v].hd){o.visible=false;return;}
       const key=Object.keys(SPEC).find(k=>o.name.startsWith(k)); if(!key) return;
       H.parts[v].push({o,base:o.position.clone(),r0:o.rotation.y,rz0:o.rotation.z,s:SPEC[key]});
       if(!isCalPart(o.name)) o.traverse(m=>{ if(m.isMesh && m.geometry.index && m.geometry.index.count<60000){ m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,38),edgeMat)); } }); });
     model.add(g); }
 // the 4-piston hero set is loaded lazily: after first paint (idle) or as soon as the visitor asks for it
-let v4P=null; const ensure4p=()=>v4P||(v4P=Promise.all([loadGLB('4p',true),loadReal('monoblock-4p')]).then(([g4,r4])=>{ setupVariant('4p',g4,r4); last=-1; }));
-Promise.all([loadGLB('6p'),loadHDR(),loadReal('monoblock-6p')]).then(([g6,hdr,r6])=>{
+let v4Ready=false; const ensure4p=()=>{ if(!v4Ready&&H.groups['6p']){ /* 4p is built with the 6p model */ } return Promise.resolve(); };
+Promise.all([loadGLB('6p'),loadHDR()]).then(([g6,hdr])=>{
   try{ window.CFG=makeConfigurator({'6p':g6},hdr); }catch(e){ console.error(e); }
   studio(scene,renderer,hdr);
-  setupVariant('6p',g6,r6);
+  setupVariant('6p',g6);
+  setupVariant('4p',g6); v4Ready=true;
   H.gnd=ground(.19); model.add(H.gnd);
   loaderEl&&loaderEl.remove(); onResize(); setHeroVariant('6p'); readP(); Ps=P; last=-1;
   addEventListener('scroll',readP,{passive:true});
   (function loop(now){ tick(now||performance.now()); requestAnimationFrame(loop); })();
-  (window.requestIdleCallback||setTimeout)(()=>ensure4p().catch(e=>console.error(e)),{timeout:4000});
+  ensure4p();
 }).catch(err=>{ console.error(err); loaderEl&&loaderEl.remove(); $('fallback').style.display='flex'; });
 
