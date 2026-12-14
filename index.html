@@ -48,10 +48,10 @@
 <section id="hero">
  <div class="stage" id="stage">
   <svg class="hood" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-  <defs><mask id="hoodFace"><rect width="1600" height="900" fill="#fff"/><ellipse cx="800" cy="286" rx="172" ry="158" fill="#000"/></mask></defs>
+  <defs><mask id="hoodFace"><rect width="1600" height="900" fill="#fff"/><ellipse cx="800" cy="368" rx="268" ry="248" fill="#000"/></mask></defs>
   <path fill="#e6dccb" mask="url(#hoodFace)" d="M800-36C930-36 1024 48 1068 156C1112 264 1104 352 1036 424C980 484 1048 524 1224 568C1448 628 1576 742 1620 940L-20 940C24 742 152 628 376 568C552 524 620 484 564 424C496 352 488 264 532 156C576 48 670-36 800-36Z"/>
   <path d="M800-28V118" stroke="#d4c5b0" stroke-width="10" fill="none"/>
-  <ellipse cx="800" cy="286" rx="198" ry="184" fill="none" stroke="#d4c5b0" stroke-width="26"/>
+  <ellipse cx="800" cy="368" rx="294" ry="274" fill="none" stroke="#d4c5b0" stroke-width="26"/>
 </svg>
   <canvas id="gl"></canvas>
   <div class="loader mono" id="loader">Загрузка 3D-модели · 0%</div>
@@ -295,7 +295,7 @@
      <label id="phoneL"><span class="mono">Телефон</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (999) 123-45-67" maxlength="22"><small class="hint">Российский номер или международный в формате +код страны</small></label>
      <label><span class="mono">Автомобиль</span><input name="car" placeholder="Марка, модель, год"></label>
      <label><span class="mono">Комплект (из конфигуратора)</span><input name="kit" placeholder="Не выбран — подберём сами"></label>
-     <label class="promof"><span class="mono">Промокод</span><span class="prow"><input name="promo" autocomplete="off" spellcheck="false" placeholder="Например, VRK-7K2M"><button type="button" class="btn ghost" id="promoGo">Применить</button></span><small class="hint" id="promoSt"></small></label>
+     <label class="promof"><span class="mono">Промокод</span><span class="prow"><input name="promo" autocomplete="off" spellcheck="false" placeholder="VRK-XXXX"><button type="button" class="btn ghost" id="promoGo">Применить</button></span><small class="hint" id="promoSt"></small></label>
      <label><span class="mono">Комментарий</span><textarea name="comment" rows="3" maxlength="400" placeholder="Колёса, вылет, задачи: город, трек, буксировка…"></textarea></label>
      <label class="cons" id="consL"><input type="checkbox" name="consent" id="consent"><i aria-hidden="true"></i><span class="ct">Я даю <a href="consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a> и ознакомлен(а) с <a href="privacy.html" target="_blank" rel="noopener">политикой конфиденциальности</a></span></label>
      <p class="err" id="err" role="alert">Укажите имя и корректный телефон.</p>
@@ -336,7 +336,7 @@
   </div>
  </div>
  <div class="fmark" aria-hidden="true"><svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><path fill="#e6dccb" fill-rule="evenodd" d="M32 2.2c8.4.6 17 6.2 20.6 15.4 2.2 5.6 2.8 9.8 6.1 15.2 2.5 4.2 3.6 9.2 2.9 16.4H2.4c-.7-7.2.4-12.2 2.9-16.4 3.3-5.4 3.9-9.6 6.1-15.2C15 8.4 23.6 2.8 32 2.2zm0 14.6c-5.2 0-9.2 5.5-9.4 12.4S26.6 44 32 46.2c5.4-2.2 9.6-9.6 9.4-16.6-.2-6.8-4.2-12.8-9.4-12.8z"/></svg></div>
- <p class="credit">3D-узел на странице — модель NVIDIA SimReady «brakeSystem_brakes_assembly_a01» из набора <a href="https://huggingface.co/datasets/nvidia/simready-assets" target="_blank" rel="noopener">nvidia/simready-assets</a>, лицензия <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Изменено: ориентация (ось диска), масштаб под диск 380&nbsp;мм, материалы (глянцевая эмаль суппорта, чугун диска, алюминиевый колокол), сжатие Draco. Это визуализация, не чертёж Brembo, AP Racing, Alcon или Wilwood. HDRI «Studio Small 09», <a href="https://polyhaven.com/a/studio_small_09" target="_blank" rel="noopener">Poly Haven</a>, CC0.</p>
+ <p class="credit">3D-узел на странице — модель NVIDIA SimReady «brakeSystem_brakes_assembly_a01» из набора <a href="https://huggingface.co/datasets/nvidia/simready-assets" target="_blank" rel="noopener">nvidia/simready-assets</a>, лицензия <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Изменено: ориентация, масштаб (диск 330 и 380&nbsp;мм), разделение на детали для разборки, удлинение корпуса до 6 поршней, материалы, сжатие Draco. Это визуализация, не чертёж Brembo, AP Racing, Alcon или Wilwood. HDRI «Studio Small 09», <a href="https://polyhaven.com/a/studio_small_09" target="_blank" rel="noopener">Poly Haven</a>, CC0.</p>
  <div class="fbot mono"><span>© 2026 VRAKK · г. Казань</span><span><a href="privacy.html">Политика конфиденциальности</a> · <a href="consent.html">Согласие на обработку ПДн</a></span><span>Товарные знаки принадлежат их владельцам</span></div>
 </footer>
 
@@ -615,7 +615,7 @@ later(init);
 <script>
 // 3D грузится не сразу, а после первого действия пользователя (движение мыши, касание, прокрутка) или через 5 с после загрузки страницы — первый экран показывается быстрее
 (function(){ const EV=['pointerdown','pointermove','wheel','touchstart','scroll','keydown']; let done=false;
- const boot=()=>{ if(done) return; done=true; document.documentElement.classList.add('cv-off'); EV.forEach(e=>removeEventListener(e,boot)); import('./assets/app3d.js?v=5').catch(e=>{ console.error(e); const l=document.getElementById('loader'); l&&l.remove(); document.getElementById('fallback').style.display='flex'; }); };
+ const boot=()=>{ if(done) return; done=true; document.documentElement.classList.add('cv-off'); EV.forEach(e=>removeEventListener(e,boot)); import('./assets/app3d.js?v=6').catch(e=>{ console.error(e); const l=document.getElementById('loader'); l&&l.remove(); document.getElementById('fallback').style.display='flex'; }); };
  EV.forEach(e=>addEventListener(e,boot,{passive:true}));
  if(/^#(k=|configurator|calc)/.test(location.hash)) boot(); else addEventListener('load',()=>setTimeout(boot,5000));
 })();

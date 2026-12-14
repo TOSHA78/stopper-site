@@ -50,15 +50,15 @@ const PRESETS={city:{brand:'wilwood',cal:'4p',pads:'city',disc:'plain',color:'re
  active:{brand:'ap',cal:'6p',pads:'active',disc:'ds',color:'red',size:380,name:'Для активной езды'},
  track:{brand:'brembo',cal:'6p',pads:'track',disc:'ds',color:'red',size:380,name:'Для трека'}};
 const LABEL={RealCaliper:'Суппорт',CaliperHalf:'Внутренняя половина корпуса',Bolt_A:'Стяжной болт корпуса',Disc_:'Тормозной диск',Hat:'Колокол (центр диска)',CaliperBody:'Корпус суппорта',Piston_:'Поршень',Pad_:'Тормозная колодка',Bracket:'Кронштейн крепления',
- Bolt_M:'Болт крепления',PadPin:'Палец колодок',PadSpring:'Пружина колодок',Bleed:'Штуцеры прокачки',Fitting:'Подвод тормозной жидкости'};
+ Bolt_M:'Болт крепления',PadPin:'Палец колодок',PadSpring:'Пружина колодок',Bleed:'Штуцер прокачки',Fitting:'Штуцер магистрали',BrakeLine:'Тормозная магистраль',Bobbin:'Плавающая бонка'};
 const labelOf=n=>{const k=Object.keys(LABEL).find(k=>n.startsWith(k));return k?LABEL[k]:n};
 
 // ---------- shared loading
 const draco=new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/libs/draco/gltf/');
 const gl=new GLTFLoader().setDRACOLoader(draco);
 const loaderEl=$('loader'); const prog={};
-const showProg=()=>{if(loaderEl&&loaderEl.isConnected)loaderEl.textContent='Загрузка 3D-модели · '+Math.round(((prog['6p']||0)*.6+(prog.h||0)*.4)*100)+'%'};
-const loadGLB=(v,quiet)=>new Promise((res,rej)=>gl.load(`assets/brake-6p.glb?r=real2`,res,x=>{if(!quiet&&x.total){prog[v]=x.loaded/x.total;showProg()}},rej));
+const showProg=()=>{if(loaderEl&&loaderEl.isConnected)loaderEl.textContent='Загрузка 3D-модели · '+Math.round((((prog['6p']||0)+(prog['4p']||0))/2*.7+(prog.h||0)*.3)*100)+'%'};
+const loadGLB=(v,quiet)=>new Promise((res,rej)=>gl.load(`assets/brake-${v}.glb?r=parts1`,res,x=>{if(!quiet&&x.total){prog[v]=x.loaded/x.total;showProg()}},rej));
 const loadHDR=()=>new Promise((res,rej)=>new RGBELoader().load('assets/studio_1k.hdr',t=>{prog.h=1;showProg();res(t)},undefined,rej));
 function makeRenderer(canvas){
   const r=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
@@ -97,14 +97,16 @@ const axes=[cline(new THREE.Vector3(0,0,-.75),new THREE.Vector3(0,0,.75)),cline(
 axes.forEach(a=>model.add(a));
 // choreography: path = list of segment end offsets (three.js: y up, +z outboard); f = follow caliper body; spin = turns while moving
 const SPEC={
- PadPin:{p:[[0,0,.17],[0,.30,.22]],t:[.02,.30]}, PadSpring:{p:[[0,.24,0]],t:[.12,.34]},
- Bolt_M:{p:[[0,-.05,0],[0,-.22,0]],t:[.04,.36],spin:5}, Bolt_A:{p:[[0,0,-.14],[0,.06,-.30]],t:[.04,.36],spin:4,ax:'z'},
- Pad_Outer:{p:[[0,.19,0],[0,.24,.22]],t:[.20,.54]}, Pad_Inner:{p:[[0,.19,0],[0,.24,-.22]],t:[.22,.56]},
- Bracket:{p:[[0,-.04,-.16],[0,-.12,-.30]],t:[.30,.60]},
- CaliperBody:{p:[[0,.21,0]],t:[.38,.68]}, CaliperHalf:{p:[[0,.21,0],[0,.24,-.16]],t:[.38,.72]},
- Bleed:{p:[[0,.07,0]],t:[.62,.80],f:1}, Fitting:{p:[[-.04,.03,-.07]],t:[.62,.80],f:1},
- Piston_O:{p:[[0,0,.07],[0,-.01,.12]],t:[.62,.92],f:1,xs:.25}, Piston_I:{p:[[0,0,-.07],[0,-.01,-.12]],t:[.64,.94],f:'CaliperHalf',xs:.25},
- Hat:{p:[[0,0,.18],[0,-.02,.34]],t:[.50,.86]}, Disc_:{p:[[0,-.03,.05]],t:[.50,.86]}};
+ PadPin:{p:[[0,.04,.12],[0,.16,.26]],t:[.02,.34]}, PadSpring:{p:[[0,.18,.04]],t:[.08,.36]},
+ Bolt_M:{p:[[0,-.04,0],[0,-.16,-.04]],t:[.04,.40],spin:4}, Bolt_A:{p:[[0,.02,-.10],[0,.08,-.24]],t:[.06,.42],spin:3,ax:'z'},
+ Pad_Outer:{p:[[0,.06,.06],[0,.14,.20]],t:[.18,.52]}, Pad_Inner:{p:[[0,.06,-.06],[0,.14,-.20]],t:[.20,.54]},
+ Bracket:{p:[[0,-.04,-.12],[0,-.10,-.24]],t:[.28,.58]},
+ CaliperBody:{p:[[0,.10,.04],[0,.18,.08]],t:[.34,.66]}, CaliperHalf:{p:[[0,.08,-.06],[0,.16,-.16]],t:[.34,.70]},
+ Bleed:{p:[[0,.06,.02]],t:[.58,.80],f:1}, Fitting:{p:[[0,.02,-.06]],t:[.56,.78],f:'CaliperHalf'},
+ BrakeLine:{p:[[-.04,.06,-.06],[-.10,.14,-.14]],t:[.52,.82],f:'CaliperHalf'},
+ Piston_O:{p:[[0,0,.06],[0,-.02,.16]],t:[.60,.92],f:1,xs:.55}, Piston_I:{p:[[0,0,-.06],[0,-.02,-.16]],t:[.62,.94],f:'CaliperHalf',xs:.55},
+ Hat:{p:[[0,0,.10],[0,-.02,.26]],t:[.46,.84]}, Disc_:{p:[[0,-.02,.04]],t:[.46,.84]},
+ Bobbin:{p:[[0,0,.12],[0,.02,.40]],t:[.44,.86],rs:.65}};
 const H={cur:'6p',groups:{},parts:{},by:{},gnd:null,disc:null};
 const edgeMat=new THREE.LineBasicMaterial({color:0xe6dccb,transparent:true,opacity:0});
 function calls(v){const V=VAR[v];return[
@@ -115,7 +117,10 @@ function calls(v){const V=VAR[v];return[
  {k:'Piston_O2',n:'05',h:'Поршни',p:V.pist.replace('Поршни ','сталь, ')},
  {k:'Pad_Outer',n:'06',h:'Тормозные колодки',p:'стальная основа + фрикционная накладка'},
  {k:'Bolt_A2',n:'07',h:'Стяжные болты',p:'держат мост корпуса над диском'},
- {k:'PadPin1',n:'08',h:'Пальцы колодок',p:'держат колодки, вынимаются первыми'}].filter(c=>!H.by[v]||H.by[v][c.k]).map((c,i)=>({...c,n:String(i+1).padStart(2,'0')}))}
+ {k:'PadPin1',n:'08',h:'Пальцы колодок',p:'держат колодки, вынимаются первыми'},
+ {k:'Bleed1',n:'09',h:'Штуцеры прокачки',p:'на верхней кромке корпуса'},
+ {k:'BrakeLine',n:'10',h:'Тормозная магистраль',p:'подвод жидкости к суппорту'},
+ {k:'Bobbin1',n:'11',h:'Плавающие бонки',p:'соединяют кольцо диска с колоколом'}].filter(c=>!H.by[v]||H.by[v][c.k]).map((c,i)=>({...c,n:String(i+1).padStart(2,'0')}))}
 let CALL=[];
 function buildCallouts(){
   const w=$('callouts'); w.innerHTML=''; CALL=calls(H.cur);
@@ -128,7 +133,7 @@ function buildCallouts(){
 function setHeroVariant(v){ if(!H.groups[v]){ document.querySelectorAll('#vtoggle button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); ensure4p().then(()=>setHeroVariant(v)).catch(e=>console.error(e)); return; }
   H.cur=v; for(const k in H.groups) H.groups[k].visible=(k===v);
   document.querySelectorAll('#vtoggle button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  buildCallouts(); if(H.gnd){H.gnd.position.y=-VAR[v].R-.001;} last=-1; }
+  buildCallouts(); if(H.gnd){ const s=VAR[v].R/.19; H.gnd.position.y=-VAR[v].R-.001; H.gnd.userData.blob.scale.set(s,1,s);} last=-1; }
 $('vtoggle').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setHeroVariant(b.dataset.v); if(window.CFG) CFG.set({cal:b.dataset.v});});
 
 let P=0,Ps=0,last=-1;
@@ -176,37 +181,45 @@ function update(){
   const w=stage.clientWidth,h=stage.clientHeight,mob=isMobile(); const E=explodeAmount(Ps), e=ease(E);
   const intro=$('intro'); const io_=clamp(1-Ps/.10); intro.style.opacity=io_; intro.style.pointerEvents=io_>.3?'auto':'none';
   $('outro').style.opacity=clamp((Ps-.9)/.06);
-  { const lg=$('legend'); const lo=mob?clamp((E-.04)/.14):1; lg.style.opacity=lo; lg.style.visibility=lo<.02?'hidden':'visible'; }
-  const lift=mob? .32*(1-clamp(Ps/.16))+.06*e : .14*(1-clamp(Ps/.16));
-  const dist=(mob?2.35:1.32)+e*(mob?1.3:.82)-DEMO.zoom*(mob?.5:.32);
-  camera.position.set(0,.18+e*.25-lift-DEMO.zoom*.04,dist); camera.lookAt(0,.08+e*.14-lift+DEMO.zoom*.04,0);
+  { const lg=$('legend'); const lo=mob?clamp((E-.28)/.16):1; lg.style.opacity=lo; lg.style.visibility=lo<.02?'hidden':'visible'; }
+  const R=VAR[H.cur].R;
+  const vHalf=Math.tan(camera.fov*Math.PI/360), hHalf=vHalf*Math.max(camera.aspect,.35), half=Math.min(vHalf,hHalf);
+  const fill=mob?0.9:0.5;
+  const dist0=(R*2.2)/(2*half*fill);
+  const dist=dist0*(1+e*(mob?.55:.48))-DEMO.zoom*dist0*(mob?.18:.16);
+  const lookY=(mob?-R*.22:R*.08)+e*R*1.05;
+  camera.position.set(0, lookY+(mob?R*.08:R*.42)-DEMO.zoom*.03, dist);
+  camera.lookAt(0, lookY+DEMO.zoom*.03, 0);
   root.position.x=0;
   root.rotation.y=-0.66+e*.04+DEMO.zoom*.12; root.rotation.x=.10+e*.12;
   const parts=H.parts[H.cur]; const offs={};
   for(const nm of ['CaliperBody','CaliperHalf']){ const b=parts.find(p=>p.o.name===nm); if(b){ const s=b.s; offs[nm]=pathAt(s.p,clamp((E-s.t[0])/(s.t[1]-s.t[0])),new THREE.Vector3()); } }
   const bodyOff=offs.CaliperBody||new THREE.Vector3();
   const cl=DEMO.clamp*.0035;
-  for(const p of parts){ const s=p.s, k=clamp((E-s.t[0])/(s.t[1]-s.t[0])); pathAt(s.p,k,tmp); if(s.xs) tmp.x+=p.base.x*s.xs*ease(k)*3;
+  for(const p of parts){ const s=p.s, k=clamp((E-s.t[0])/(s.t[1]-s.t[0])); pathAt(s.p,k,tmp); if(s.xs) tmp.x+=p.base.x*s.xs*ease(k);
+    if(s.rs){ const k2=s.rs*ease(k); tmp.x+=p.base.x*k2; tmp.y+=p.base.y*k2; }
     p.o.position.copy(p.base).add(tmp); if(s.f) p.o.position.add((s.f!==1&&offs[s.f])||bodyOff);
     if(s.spin){ if(s.ax==='z') p.o.rotation.z=p.rz0+ease(k)*s.spin*Math.PI*2; else p.o.rotation.y=p.r0+ease(k)*s.spin*Math.PI*2; }
     if(DEMO.on&&E<.02){ const n=p.o.name; const sg=n.endsWith('Outer')||n.startsWith('Piston_O')?-1:n.endsWith('Inner')||n.startsWith('Piston_I')?1:0; if(sg&&(n.startsWith('Pad_')||n.startsWith('Piston_'))) p.o.position.z+=sg*cl*(n.startsWith('Pad_')?1:1); } }
   const by=H.by[H.cur]; const dk=by['Disc_'+VAR[H.cur].hd]; dk.rotation.z=-Ps*2.2-DEMO.ang; by.Hat.rotation.z=-Ps*2.2-DEMO.ang;
-  edgeMat.opacity=e*.32; axes.forEach(a=>a.material.opacity=.12+e*.45);
+  edgeMat.opacity=e*.32; axes.forEach(a=>a.material.opacity=e<.08?0:.15+e*.4);
   if(H.gnd){H.gnd.userData.sh.material.opacity=.45*(1-e); H.gnd.userData.blob.material.opacity=.9*(1-e);}
   renderer.render(scene,camera);
   document.documentElement.style.setProperty('--x', e.toFixed(3));
+  const chip=document.querySelector('.prog'); if(chip) chip.style.opacity=clamp((E-.04)/.1);
+  const tb=document.querySelector('.tblock'); if(tb) tb.style.opacity=e<.2?String(e):'0';
   $('pbar').style.width=(Ps*100)+'%'; $('pval').textContent=Math.round(e*100)+'%';
   $('phaseTxt').textContent=DEMO.on?'Тест торможения':Ps>.9?'Узел снова собран':e<.02?'Собранный узел':e<.98?'Разборка · '+Math.round(e*100)+'%':'Разобранный вид';
   let out=''; const items=[];
   CALL.forEach((c,i)=>{const o=by[c.k]; if(!o) return; const show=E>.18+i*(.48/Math.max(1,CALL.length-1)); c.el.classList.toggle('on',show); const [x,y]=worldCenterScreen(o); items.push({c,x,y,show});});
   if(mob){ items.forEach(t=>{ if(!t.show) return; out+=`<circle cx="${t.x}" cy="${t.y}" r="9" fill="#100e0c" stroke="#e6dccb"/><text x="${t.x}" y="${t.y+3.5}" text-anchor="middle" font-family="Geologica, sans-serif" font-size="9" fill="#e6dccb">${t.c.n}</text>`; }); }
-  const L=mob?[]:items.filter(t=>t.x<w*.5), R=mob?[]:items.filter(t=>t.x>=w*.5);
-  const place=(arr,side)=>{ arr.sort((a,b)=>a.y-b.y); const top=h*.17,bot=side==='r'&&w>1100?h*.74:h*.86; const n=arr.length;
+  const L=mob?[]:items.filter(t=>t.x<w*.5), right=mob?[]:items.filter(t=>t.x>=w*.5);
+  const place=(arr,side)=>{ arr.sort((a,b)=>a.y-b.y); const top=mob?h*.18:196, bot=side==='r'&&w>1100?h*.78:h*.88; const n=arr.length;
     arr.forEach((t,i)=>{ const ly=n===1?(top+bot)/2:top+(bot-top)*(i/(n-1)); const lx=side==='l'?56:w-306;
       t.c.el.className='co '+side+(t.show?' on':''); t.c.el.style.left=lx+'px'; t.c.el.style.top=(ly-14)+'px'; if(!t.show) return;
       const ex=side==='l'?lx+260:lx-10, el=side==='l'?ex+40:ex-40;
       out+=`<polyline points="${ex},${ly} ${el},${ly} ${t.x},${t.y}" fill="none" stroke="#e6dccb" stroke-opacity=".55"/><circle cx="${t.x}" cy="${t.y}" r="3.5" fill="#100e0c" stroke="#e6dccb"/><circle cx="${t.x}" cy="${t.y}" r="1.2" fill="#e6dccb"/><line x1="${ex}" y1="${ly-6}" x2="${ex}" y2="${ly+6}" stroke="#e6dccb" stroke-opacity=".8"/>`; }); };
-  place(L,'l'); place(R,'r');
+  place(L,'l'); place(right,'r');
   if(E>.55){ const V=VAR[H.cur], d=dk, par=d.parent, c0=d.position.clone();
     const a=proj(par,c0.clone().add(new THREE.Vector3(0,V.R,0))), b=proj(par,c0.clone().add(new THREE.Vector3(0,-V.R,0)));
     const cc=proj(par,c0), tp=proj(par,c0.clone().add(new THREE.Vector3(V.R,0,0)));
@@ -225,21 +238,26 @@ function tick(now){ let dirty=false; const d=P-Ps; if(Math.abs(d)>1e-4){ Ps+=d*.
 // ---------- CONFIGURATOR
 function makeConfigurator(gltfs,hdr){
   const cv=$('cfgGl'), box=cv.parentElement; const r=makeRenderer(cv); const sc=new THREE.Scene(); studio(sc,r,hdr);
-  const cam=new THREE.PerspectiveCamera(30,1,.01,30); cam.position.set(-.6,.3,1.16);
-  const ctl=new OrbitControls(cam,cv); ctl.target.set(0,.06,0); ctl.enableDamping=true; ctl.dampingFactor=.08; ctl.enablePan=false;
-  ctl.minDistance=.75; ctl.maxDistance=2.2; ctl.minPolarAngle=.5; ctl.maxPolarAngle=1.75; ctl.autoRotate=true; ctl.autoRotateSpeed=.7;
+  const cam=new THREE.PerspectiveCamera(30,1,.01,30); cam.position.set(-.55,.28,1.05);
+  const ctl=new OrbitControls(cam,cv); ctl.target.set(0,.05,0); ctl.enableDamping=true; ctl.dampingFactor=.08; ctl.enablePan=false;
+  ctl.minDistance=.55; ctl.maxDistance=2.4; ctl.minPolarAngle=.45; ctl.maxPolarAngle=1.7; ctl.autoRotate=true; ctl.autoRotateSpeed=.7;
   const G={}, mats={}, pads={}, discs={};
   // both piston variants use the full disc range (plain / drilled / slotted / both) — the 4-piston set gets it scaled to 330 mm
-  for(const v of ['6p','4p']){ const g=gltfs['6p'].scene.clone(true); g.traverse(m=>{ if(m.isMesh){ m.material=m.material.clone(); glossPaint(m); m.castShadow=m.receiveShadow=true; } });
+  for(const v of ['6p','4p']){ const g=gltfs[v].scene.clone(true); g.traverse(m=>{ if(m.isMesh){ m.material=m.material.clone(); glossPaint(m); m.castShadow=m.receiveShadow=true; } });
     mats[v]={paint:[],fr:[],bk:[],logo:[]}; discs[v]={}; pads[v]=[];
     g.traverse(m=>{ if(m.isMesh){ const n=m.material.name; if(n==='Caliper_Paint')mats[v].paint.push(m.material); if(n==='Pad_Friction')mats[v].fr.push(m.material); if(n==='Pad_Backing')mats[v].bk.push(m.material); if(n==='Logo_Paint')mats[v].logo.push(m.material);} });
-    g.children.forEach(o=>{ if(o.name.startsWith('Disc_')) discs[v][o.name.slice(5)]=o; if(o.name.startsWith('Pad_')) pads[v].push({o,base:o.position.clone(),s:o.name==='Pad_Outer'?1:-1}); });
+    g.children.forEach(o=>{ if(o.name.startsWith('Disc_')) discs[v][o.name.slice(5)]=o; if(o.name.startsWith('Pad_')) pads[v].push({o,base:o.position.clone(),s:o.name.includes('Outer')?1:-1}); });
     const holder=new THREE.Group(); holder.add(g); holder.userData.g=g; holder.userData.real={}; const gnd=ground(VAR[v].R); gnd.position.y=-VAR[v].R-.001; holder.add(gnd); holder.rotation.y=.22;
     sc.add(holder); G[v]=holder; }
   const st={brand:'brembo',cal:'6p',color:'red',pads:'active',disc:'drilled',size:380}; let peek=0, peekT=0, visible=false, dirty=true;
-  function resize(){const w=cv.clientWidth,h=cv.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix(); const d=w<600?1.75:1.3; cam.position.sub(ctl.target).setLength(d).add(ctl.target); dirty=true}
+  let userOrbit=false;
+  function frameCfg(){ const w=cv.clientWidth,h=cv.clientHeight; r.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix();
+    const R=VAR[st.cal].R*(st.size/VAR[st.cal].size); const vHalf=Math.tan(cam.fov*Math.PI/360), half=Math.min(vHalf, vHalf*Math.max(cam.aspect,.4));
+    const dist=(R*2.35)/(2*half*(w<700?.88:.8)); const dir=cam.position.clone().sub(ctl.target); if(dir.lengthSq()<1e-4) dir.set(-.45,.32,1);
+    ctl.target.set(0, R*.32, 0); cam.position.copy(ctl.target).add(dir.setLength(dist)); dirty=true; }
+  function resize(){ const w=cv.clientWidth,h=cv.clientHeight; r.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); if(!userOrbit) frameCfg(); dirty=true; }
   addEventListener('resize',resize); resize();
-  ctl.addEventListener('start',()=>{ctl.autoRotate=false}); ctl.addEventListener('change',()=>dirty=true);
+  ctl.addEventListener('start',()=>{ctl.autoRotate=false; userOrbit=true}); ctl.addEventListener('change',()=>dirty=true);
   new IntersectionObserver(es=>es.forEach(e=>visible=e.isIntersecting),{threshold:.05}).observe(box);
   function renderOptions(){ const B=BRANDS[st.brand];
     if(!B.colors.includes(st.color)) st.color=B.colors[0];
@@ -249,14 +267,14 @@ function makeConfigurator(gltfs,hdr){
     $('m4').textContent=B.m['4p']; $('m6').textContent=B.m['6p']; }
   function showReal(){
     $('cfgLoad').style.display='none';
-    $('cfgModel').innerHTML='3D-узел: NVIDIA SimReady, <a href="https://huggingface.co/datasets/nvidia/simready-assets" target="_blank" rel="noopener">brakeSystem_brakes_assembly_a01</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Одна модель на все бренды — внешний вид примерный.';
+    $('cfgModel').innerHTML='NVIDIA SimReady, <a href="https://huggingface.co/datasets/nvidia/simready-assets" target="_blank" rel="noopener">brakeSystem_brakes_assembly_a01</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Диск и корпус из этой модели, шесть поршней — удлинённый корпус.';
     return null; }
   function apply(){
     renderOptions(); const B=BRANDS[st.brand], C=COLORS[st.color]; const real=showReal();
     if(real) real.traverse(m=>{ if(m.isMesh&&m.material.name.startsWith('Pad_Backing')){ m.material.color.setHex(PADS[st.pads].bk); m.material.metalness=.3; m.material.roughness=.45; }
       if(m.isMesh&&m.material.name.startsWith('Pad_Friction')){ m.material.color.setHex(PADS[st.pads].fr); m.material.roughness=PADS[st.pads].frR; } });
     if(real) real.traverse(m=>{ if(m.isMesh&&m.material.name.startsWith('Caliper_Paint')){ const mt=m.material; mt.color.setHex(C.hex); mt.metalness=C.met?.75:B.fin==='anod'?.35:0; mt.roughness=C.met?.3:B.fin==='powder'?.48:B.fin==='anod'?.36:st.color==='black'?.36:.28; if('clearcoat' in mt) mt.clearcoat=B.fin==='gloss'?1:.3; } });
-    for(const v in G){ G[v].visible=(v===st.cal); G[v].scale.setScalar(st.size/380); for(const k in discs[v]) discs[v][k].visible=(k===st.disc);
+    for(const v in G){ G[v].visible=(v===st.cal); G[v].scale.setScalar(st.size/VAR[v].size); for(const k in discs[v]) discs[v][k].visible=(k===st.disc);
       mats[v].paint.forEach(m=>{m.color.setHex(C.hex); m.metalness=C.met?.75:B.fin==='anod'?.35:.0; m.roughness=C.met?.32:B.fin==='powder'?.48:B.fin==='anod'?.36:st.color==='black'?.38:.3;
         if('clearcoat' in m) m.clearcoat=B.fin==='gloss'?1:B.fin==='anod'?.25:.4; });
       mats[v].logo.forEach(m=>{ if(B.logo){m.color.setHex(0xf2f2f2);m.roughness=.4;m.metalness=0;} else {m.color.setHex(C.hex);m.roughness=mats[v].paint[0]?.roughness??.3;m.metalness=mats[v].paint[0]?.metalness??0;} });
@@ -275,7 +293,7 @@ function makeConfigurator(gltfs,hdr){
     $('cfgHint').textContent=peekT>performance.now()?'КОЛОДКИ ВЫДВИНУТЫ ДЛЯ ОСМОТРА':'\u00a0';
     window.__cfg={...st,price,name}; { const k=document.getElementById('form').kit; if(k) k.placeholder=`${B.n} ${B.m[st.cal].replace(/, \d поршн.*$/,'')} · ${st.size} мм`; } window.__cfgDesc={promo:PR?PR.code:'',pct:PR?PR.pct:0,final:fin,brand:B.n,series:B.m[st.cal].replace(/, \d поршн.*$/,''),pist:V.pistN,disc:`${st.size} мм, ${Dc.n}`,pads:`${Pd.n} (${Pd.t.toLowerCase()})`,color:C.n,price}; dirty=true; document.dispatchEvent(new Event('vrakk:cfg'));
   }
-  function set(o,src){ for(const k in o) st[k]=k==='size'?+o[k]:o[k]; apply(); }
+  function set(o,src){ const prev=st.cal+'/'+st.size; for(const k in o) st[k]=k==='size'?+o[k]:o[k]; apply(); if(st.cal+'/'+st.size!==prev) frameCfg(); }
   document.querySelector('.panel').addEventListener('click',e=>{const b=e.target.closest('[data-k] button'); if(!b) return; const k=b.closest('[data-k]').dataset.k;
     set(k==='brand'?{brand:b.dataset.v,color:BRANDS[b.dataset.v].colors[0]}:{[k]:b.dataset.v},k); if(k==='cal'&&H.cur!==b.dataset.v) setHeroVariant(b.dataset.v);});
   $('cfgOrder').addEventListener('click',()=>{const f=$('form'); const c=window.__cfg; f.kit.value=`${c.name} · ${COLORS[c.color].n} · диск ${c.size} мм ${DISCS[c.disc].n} · колодки ${PADS[c.pads].n} · ≈ ${fmt(c.price)} ₽/ось (примерно)`;
@@ -304,9 +322,9 @@ function makeConfigurator(gltfs,hdr){
 function glossPaint(m){ if(!m.isMesh||!m.material||m.material.name!=='Caliper_Paint'||m.material.isMeshPhysicalMaterial) return;
   const src=m.material; const p=new THREE.MeshPhysicalMaterial({color:src.color,metalness:.15,roughness:.28,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:1.2});
   p.name='Caliper_Paint'; m.material=p; }
-function setupVariant(v,gltf){ const g=v==='4p'?gltf.scene.clone(true):gltf.scene; if(v==='4p') g.scale.setScalar(330/380);
+function setupVariant(v,gltf){ const g=gltf.scene;
   H.groups[v]=g; H.parts[v]=[]; H.by[v]={}; g.visible=v===H.cur;
-  g.traverse(m=>{ if(m.isMesh){ m.castShadow=m.receiveShadow=true; if(v==='4p') m.material=m.material.clone(); glossPaint(m); } });
+  g.traverse(m=>{ if(m.isMesh){ m.castShadow=m.receiveShadow=true; glossPaint(m); } });
     g.children.slice().forEach(o=>{ H.by[v][o.name]=o; if(o.name.startsWith('Disc_')&&o.name!=='Disc_'+VAR[v].hd){o.visible=false;return;}
       const key=Object.keys(SPEC).find(k=>o.name.startsWith(k)); if(!key) return;
       H.parts[v].push({o,base:o.position.clone(),r0:o.rotation.y,rz0:o.rotation.z,s:SPEC[key]});
@@ -314,11 +332,11 @@ function setupVariant(v,gltf){ const g=v==='4p'?gltf.scene.clone(true):gltf.scen
     model.add(g); }
 // the 4-piston hero set is loaded lazily: after first paint (idle) or as soon as the visitor asks for it
 let v4Ready=false; const ensure4p=()=>{ if(!v4Ready&&H.groups['6p']){ /* 4p is built with the 6p model */ } return Promise.resolve(); };
-Promise.all([loadGLB('6p'),loadHDR()]).then(([g6,hdr])=>{
-  try{ window.CFG=makeConfigurator({'6p':g6},hdr); }catch(e){ console.error(e); }
+Promise.all([loadGLB('6p'),loadGLB('4p'),loadHDR()]).then(([g6,g4,hdr])=>{
+  try{ window.CFG=makeConfigurator({'6p':g6,'4p':g4},hdr); }catch(e){ console.error(e); }
   studio(scene,renderer,hdr);
   setupVariant('6p',g6);
-  setupVariant('4p',g6); v4Ready=true;
+  setupVariant('4p',g4); v4Ready=true;
   H.gnd=ground(.19); model.add(H.gnd);
   loaderEl&&loaderEl.remove(); onResize(); setHeroVariant('6p'); readP(); Ps=P; last=-1;
   addEventListener('scroll',readP,{passive:true});
